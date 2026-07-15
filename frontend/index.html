@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Maintenance System</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Top Navigation for Homeowner views */
+        .dashboard-tabs {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            margin-bottom: 2rem;
+        }
+        .dashboard-tabs .btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+        .dashboard-tabs .btn.active {
+            background: var(--gradient-hero);
+            color: #000000;
+            font-weight: 600;
+        }
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .notification-item {
+            padding: 1rem;
+            border-left: 4px solid var(--color-warning);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .notification-item.info {
+            border-left-color: var(--color-info);
+        }
+        .notification-item.success {
+            border-left-color: var(--color-success);
+        }
+        .notification-item.danger {
+            border-left-color: var(--color-danger);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Header (Hidden by default, shown when logged in) -->
+    <header id="appHeader" class="app-header" style="display: none;">
+        <div class="logo">
+            <i class="fa-solid fa-house-laptop"></i>
+            <span>SmartHome Care</span>
+        </div>
+        <div class="user-nav">
+            <div class="user-badge">
+                <i class="fa-solid fa-user"></i>
+                <span id="navUsername">User</span>
+                <span id="navRole" class="role">Role</span>
+            </div>
+            <button class="btn btn-secondary btn-danger" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+
+        <!-- ================= AUTH CONTAINER ================= -->
+        <section id="authSection" class="auth-container">
+            <div class="auth-shell glass">
+                <div class="auth-hero">
+                    <div class="hero-pill"><i class="fa-solid fa-sparkles"></i> Connected home care</div>
+                    <h2>Keep every appliance running smoothly.</h2>
+                    <p>Manage service bookings, repairs, and appliance health from one calm, intelligent workspace.</p>
+                    <div class="hero-highlights">
+                        <span><i class="fa-solid fa-bolt"></i> Fast scheduling</span>
+                        <span><i class="fa-solid fa-shield-heart"></i> Trusted technicians</span>
+                        <span><i class="fa-solid fa-chart-line"></i> Smart reminders</span>
+                    </div>
+                </div>
+
+                <div class="auth-form-card">
+                    <div class="auth-header">
+                        <div class="logo" style="justify-content: center; margin-bottom: 1rem; font-size: 2rem;">
+                            <i class="fa-solid fa-house-laptop"></i> SmartHome Care
+                        </div>
+                        <h2>Welcome Back</h2>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Manage your household appliances effortlessly</p>
+                    </div>
+                    
+                    <div class="auth-tabs">
+                        <div id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+                        <div id="tabRegister" class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label for="loginUsername">Username</label>
+                            <input type="text" id="loginUsername" class="form-control" placeholder="Enter username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                            Login <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        </button>
+                    </form>
+
+                    <!-- Register Form -->
+                    <form id="registerForm" onsubmit="handleRegister(event)" style="display: none;">
+                        <div class="form-group">
+                            <label for="registerUsername">Username</label>
+                            <input type="text" id="registerUsername" class="form-control" placeholder="Choose a username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">Email Address</label>
+                            <input type="email" id="registerEmail" class="form-control" placeholder="name@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Password</label>
+                            <input type="password" id="registerPassword" class="form-control" placeholder="Min. 6 characters" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerRole">Register As</label>
+                            <select id="registerRole" class="form-control" style="background: rgba(255, 255, 255, 0.05); color: white;">
+                                <option value="HOMEOWNER" style="background: #111; color: white;">Homeowner (User)</option>
+                                <option value="TECHNICIAN" style="background: #111; color: white;">Service Technician</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                            Sign Up <i class="fa-solid fa-user-plus"></i>
+                        </button>
+                    </form>
+                    
+                    <!-- Quick Login Accents for Demo seeding -->
+                    <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); text-align: center; margin-bottom: 0.5rem;">Quick Access Accounts (Username / Password):</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+                            <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="fillDemoCreds('homeowner', 'home123')">Homeowner</button>
+                            <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="fillDemoCreds('tech1', 'tech123')">Technician</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= HOMEOWNER SECTION ================= -->
+        <section id="homeownerDashboard" style="display: none;">
+            <div class="dashboard-hero glass">
+                <div>
+                    <div class="hero-pill"><i class="fa-solid fa-house"></i> Connected home operations</div>
+                    <h1 class="dashboard-title">Homeowner Portal</h1>
+                    <p>Monitor your appliance health and service bookings in one elegant workspace.</p>
+                </div>
+                <div class="hero-badges">
+                    <span><i class="fa-solid fa-bolt"></i> Instant updates</span>
+                    <span><i class="fa-solid fa-shield-heart"></i> Reliable support</span>
+                </div>
+            </div>
+
+            <!-- Portal Tabs -->
+            <div class="dashboard-tabs glass">
+                <button id="hoTabOverview" class="btn btn-secondary active" onclick="switchHomeownerView('overview')">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard Overview
+                </button>
+                <button id="hoTabAppliances" class="btn btn-secondary" onclick="switchHomeownerView('appliances')">
+                    <i class="fa-solid fa-plug"></i> My Appliances
+                </button>
+                <button id="hoTabBook" class="btn btn-secondary" onclick="switchHomeownerView('book')">
+                    <i class="fa-solid fa-calendar-check"></i> Book Technician
+                </button>
+                <button id="hoTabHistory" class="btn btn-secondary" onclick="switchHomeownerView('history')">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Service History
+                </button>
+                <button id="hoTabProfile" class="btn btn-secondary" onclick="switchHomeownerView('profile')">
+                    <i class="fa-solid fa-user-gear"></i> Profile Management
+                </button>
+            </div>
+
+            <!-- 1. DASHBOARD OVERVIEW VIEW -->
+            <div id="hoViewOverview" class="ho-view">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card glass primary">
+                        <div class="stat-icon"><i class="fa-solid fa-plug"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statTotalAppliances">0</h3>
+                            <p>Total Appliances</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass warning">
+                        <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statActiveBookings">0</h3>
+                            <p>Active Bookings</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass info">
+                        <div class="stat-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statUpcomingServices">0</h3>
+                            <p>Upcoming Services</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass success">
+                        <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statCompletedTasks">0</h3>
+                            <p>Completed Services</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Left: Reminders and System Alerts -->
+                    <div>
+                        <div class="panel glass">
+                            <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;"><i class="fa-solid fa-bell"></i> Recent Notifications & Reminders</h2>
+                            <div id="remindersContainer" class="notification-list">
+                                <!-- Dynamic notifications -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Active Booking Tracker & Recent Activities -->
+                    <div>
+                        <div class="panel glass" style="margin-bottom: 2rem;">
+                            <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;"><i class="fa-solid fa-spinner"></i> Active Booking Tracker</h2>
+                            <div id="activeBookingsList" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <!-- Dynamic active bookings -->
+                            </div>
+                        </div>
+
+                        <div class="panel glass">
+                            <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;"><i class="fa-solid fa-timeline"></i> Recent Activity Feed</h2>
+                            <div id="activitiesContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <!-- Dynamic activities -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. MY APPLIANCES VIEW -->
+            <div id="hoViewAppliances" class="ho-view" style="display: none;">
+                <div class="section-header" style="margin-bottom: 1.5rem;">
+                    <h2>Registered Household Appliances</h2>
+                    <button class="btn btn-primary" onclick="openModal('addApplianceModal')">
+                        <i class="fa-solid fa-plus"></i> Add Appliance
+                    </button>
+                </div>
+                <div id="appliancesGrid" class="appliances-grid">
+                    <!-- Dynamic Appliance Cards -->
+                </div>
+            </div>
+
+            <!-- 3. BOOK TECHNICIAN VIEW -->
+            <div id="hoViewBook" class="ho-view" style="display: none;">
+                <div style="max-width: 600px; margin: 0 auto;" class="panel glass">
+                    <h2 style="font-size: 1.35rem; margin-bottom: 1.5rem; text-align: center; color: var(--color-primary);">
+                        <i class="fa-solid fa-screwdriver-wrench"></i> Book a Technician
+                    </h2>
+                    <form onsubmit="handleBookTechnician(event)">
+                        <div class="form-group">
+                            <label for="bookAppliance">Select Appliance</label>
+                            <select id="bookAppliance" class="form-control" required>
+                                <!-- Dynamic Options -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookTechType">Technician Specialization Required</label>
+                            <select id="bookTechType" class="form-control" required>
+                                <option value="Electrical Technician">Electrical Technician</option>
+                                <option value="Mechanical Technician">Mechanical Technician</option>
+                                <option value="Plumbing Technician">Plumbing Technician</option>
+                                <option value="AC Service Technician">AC Service Technician</option>
+                                <option value="Appliance Repair Technician">Appliance Repair Technician</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookPreferredDateTime">Preferred Date & Time</label>
+                            <input type="text" id="bookPreferredDateTime" class="form-control" placeholder="e.g. Tomorrow at 10:00 AM or 2026-07-20 14:00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookDescription">Describe the Issue</label>
+                            <textarea id="bookDescription" class="form-control" rows="4" placeholder="Describe the appliance symptoms or requested servicing..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="bookLocation">Service Location / Address</label>
+                            <input type="text" id="bookLocation" class="form-control" placeholder="e.g. Living Room, 1st Floor Kitchen, or full home address" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; font-weight: 600; margin-top: 1rem;">
+                            Confirm Booking <i class="fa-solid fa-circle-check"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 4. SERVICE HISTORY VIEW -->
+            <div id="hoViewHistory" class="ho-view" style="display: none;">
+                <div class="panel glass">
+                    <div class="section-header">
+                        <h2>Maintenance History Log</h2>
+                    </div>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Service Date</th>
+                                    <th>Appliance Name</th>
+                                    <th>Technician Name</th>
+                                    <th>Repair Cost</th>
+                                    <th>Service Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Dynamic Maintenance History -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. PROFILE MANAGEMENT VIEW -->
+            <div id="hoViewProfile" class="ho-view" style="display: none;">
+                <div style="max-width: 500px; margin: 0 auto;" class="panel glass">
+                    <h2 style="font-size: 1.35rem; margin-bottom: 1.5rem; text-align: center;"><i class="fa-solid fa-id-card"></i> Manage Profile</h2>
+                    <form onsubmit="handleUpdateProfile(event)">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="profileUsername" class="form-control" placeholder="Update username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Account Role</label>
+                            <input type="text" id="profileRole" class="form-control" readonly style="opacity: 0.6; cursor: not-allowed;">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileEmail">Email Address</label>
+                            <input type="email" id="profileEmail" class="form-control" placeholder="Update email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profilePassword">Change Password (Leave blank to keep current)</label>
+                            <input type="password" id="profilePassword" class="form-control" placeholder="Enter new password">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                            Save Changes <i class="fa-solid fa-save"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TECHNICIAN SECTION ================= -->
+        <section id="technicianDashboard" style="display: none;">
+            <div class="dashboard-hero glass" style="background: linear-gradient(135deg, rgba(253, 91, 12, 0.15) 0%, rgba(20, 24, 33, 0.8) 100%); border-left: 4px solid var(--color-warning);">
+                <div>
+                    <div class="hero-pill" style="background: rgba(253, 91, 12, 0.15); color: #ffaa66;"><i class="fa-solid fa-wrench"></i> Expert Service Operations</div>
+                    <h1 class="dashboard-title">Technician Portal</h1>
+                    <p>Track jobs, claim new requests, manage service history, and monitor your performance — all in real time.</p>
+                </div>
+                <div class="hero-badges">
+                    <span><i class="fa-solid fa-circle-check"></i> Direct resolution</span>
+                    <span><i class="fa-solid fa-clock-rotate-left"></i> Easy updates</span>
+                    <span><i class="fa-solid fa-indian-rupee-sign"></i> Earnings tracker</span>
+                    <span><i class="fa-solid fa-chart-simple"></i> Performance</span>
+                </div>
+            </div>
+
+            <!-- Portal Tabs -->
+            <div class="dashboard-tabs glass">
+                <button id="techTabOverview" class="btn btn-secondary active" onclick="switchTechnicianView('overview')">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard Overview
+                </button>
+                <button id="techTabAvailable" class="btn btn-secondary" onclick="switchTechnicianView('available')">
+                    <i class="fa-solid fa-inbox"></i> Available Tasks
+                </button>
+                <button id="techTabActive" class="btn btn-secondary" onclick="switchTechnicianView('active')">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> My Active Tasks
+                </button>
+                <button id="techTabHistory" class="btn btn-secondary" onclick="switchTechnicianView('history')">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Service History
+                </button>
+                <button id="techTabProfile" class="btn btn-secondary" onclick="switchTechnicianView('profile')">
+                    <i class="fa-solid fa-user-gear"></i> Profile Management
+                </button>
+            </div>
+
+            <!-- 1. OVERVIEW VIEW -->
+            <div id="techViewOverview" class="tech-view">
+                <!-- Extended Stats Grid -->
+                <div class="stats-grid" style="margin-bottom: 2rem; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+                    <div class="stat-card glass warning">
+                        <div class="stat-icon"><i class="fa-solid fa-inbox"></i></div>
+                        <div class="stat-info">
+                            <h3 id="techStatAvailableJobs">0</h3>
+                            <p>Available Tasks</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass info">
+                        <div class="stat-icon"><i class="fa-solid fa-handshake"></i></div>
+                        <div class="stat-info">
+                            <h3 id="techStatAcceptedJobs">0</h3>
+                            <p>Accepted</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass" style="--stat-accent: #f59e0b;">
+                        <div class="stat-icon" style="color: #f59e0b;"><i class="fa-solid fa-spinner"></i></div>
+                        <div class="stat-info">
+                            <h3 id="techStatInProgressJobs">0</h3>
+                            <p>In Progress</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass success">
+                        <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-info">
+                            <h3 id="techStatCompletedJobs">0</h3>
+                            <p>Completed</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass" style="border-left: 3px solid #a78bfa;">
+                        <div class="stat-icon" style="color: #a78bfa;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                        <div class="stat-info">
+                            <h3 id="techStatTotalEarnings">₹0</h3>
+                            <p>Total Earnings</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass" style="border-left: 3px solid #f472b6;">
+                        <div class="stat-icon" style="color: #f472b6;"><i class="fa-solid fa-calendar-day"></i></div>
+                        <div class="stat-info">
+                            <h3 id="techStatMonthlyEarnings">₹0</h3>
+                            <p>This Month</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Left Column -->
+                    <div>
+                        <!-- Active Jobs Summary -->
+                        <div class="panel glass" style="margin-bottom: 2rem;">
+                            <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;"><i class="fa-solid fa-list-check"></i> My Current Active Jobs</h2>
+                            <div id="techOverviewActiveJobsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+                                <!-- Dynamic list of claimed jobs -->
+                            </div>
+                        </div>
+
+                        <!-- Activity Feed -->
+                        <div class="panel glass">
+                            <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;"><i class="fa-solid fa-timeline"></i> Activity Feed</h2>
+                            <div id="techActivitiesContainer" class="notification-list">
+                                <!-- Dynamic logs -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div>
+                        <!-- Performance Metrics -->
+                        <div class="panel glass" style="margin-bottom: 2rem;">
+                            <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;"><i class="fa-solid fa-chart-simple"></i> Performance Metrics</h2>
+                            <div id="techPerformanceMetrics">
+                                <div class="tech-metric-item" style="margin-bottom: 1.25rem;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                                        <span style="color: var(--text-secondary);">Job Completion Rate</span>
+                                        <span id="techMetricCompletionRate" style="font-weight: 600; color: var(--color-success);">0%</span>
+                                    </div>
+                                    <div class="progress-bar-track">
+                                        <div id="techMetricCompletionBar" class="progress-bar-fill success" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="tech-metric-item" style="margin-bottom: 1.25rem;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                                        <span style="color: var(--text-secondary);">Current Workload</span>
+                                        <span id="techMetricWorkload" style="font-weight: 600; color: var(--color-info);">0 jobs</span>
+                                    </div>
+                                    <div class="progress-bar-track">
+                                        <div id="techMetricWorkloadBar" class="progress-bar-fill info" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="tech-metric-item" style="margin-bottom: 1.25rem;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                                        <span style="color: var(--text-secondary);">Avg. Repair Cost</span>
+                                        <span id="techMetricAvgCost" style="font-weight: 600; color: #a78bfa;">₹0</span>
+                                    </div>
+                                </div>
+                                <div class="tech-metric-item">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                                        <span style="color: var(--text-secondary);">Jobs This Month</span>
+                                        <span id="techMetricMonthlyJobs" style="font-weight: 600; color: #f472b6;">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Tips -->
+                        <div class="panel glass">
+                            <h2 style="font-size: 1.25rem; margin-bottom: 1.25rem;"><i class="fa-solid fa-lightbulb" style="color: var(--color-warning);"></i> Quick Tips & Guidelines</h2>
+                            <div class="notification-list">
+                                <div class="notification-item info">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <span style="margin-left: 0.5rem;">Accept tasks quickly — first-come, first-served from the available pool.</span>
+                                </div>
+                                <div class="notification-item success">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span style="margin-left: 0.5rem;">Always update job status to "In Progress" before starting on-site work.</span>
+                                </div>
+                                <div class="notification-item" style="border-left-color: #a78bfa;">
+                                    <i class="fa-solid fa-file-lines" style="color: #a78bfa;"></i>
+                                    <span style="margin-left: 0.5rem;">Include detailed service remarks — parts replaced, observations, recommendations.</span>
+                                </div>
+                                <div class="notification-item" style="border-left-color: #f472b6;">
+                                    <i class="fa-solid fa-star" style="color: #f472b6;"></i>
+                                    <span style="margin-left: 0.5rem;">Completed jobs build your service record and improve customer trust.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. AVAILABLE TASKS VIEW -->
+            <div id="techViewAvailable" class="tech-view" style="display: none;">
+                <div class="panel glass">
+                    <div class="section-header" style="margin-bottom: 1.5rem;">
+                        <h2><i class="fa-solid fa-list-check"></i> Pool of Unassigned Bookings</h2>
+                        <button class="btn btn-secondary" style="font-size: 0.8rem;" onclick="loadTechAvailableBookings()">
+                            <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="techAvailableBookingsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+                        <!-- Dynamic available jobs -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. MY ACTIVE TASKS VIEW -->
+            <div id="techViewActive" class="tech-view" style="display: none;">
+                <div class="panel glass">
+                    <div class="section-header" style="margin-bottom: 1.5rem;">
+                        <h2><i class="fa-solid fa-clock-rotate-left"></i> Claims & Work in Progress</h2>
+                        <button class="btn btn-secondary" style="font-size: 0.8rem;" onclick="loadTechActiveBookings()">
+                            <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="techActiveBookingsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+                        <!-- Dynamic active claims -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. SERVICE HISTORY VIEW (NEW) -->
+            <div id="techViewHistory" class="tech-view" style="display: none;">
+                <div class="panel glass" style="margin-bottom: 2rem;">
+                    <div class="section-header" style="margin-bottom: 0.5rem;">
+                        <h2><i class="fa-solid fa-receipt"></i> Completed Service History</h2>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem;">Full log of all services you have completed, including cost and remarks.</p>
+
+                    <!-- Earnings Summary Cards -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <div class="glass" style="padding: 1rem; border-left: 3px solid var(--color-success); border-radius: 12px;">
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Total Jobs Done</p>
+                            <h3 id="techHistTotalJobs" style="font-size: 1.5rem; color: var(--color-success);">0</h3>
+                        </div>
+                        <div class="glass" style="padding: 1rem; border-left: 3px solid #a78bfa; border-radius: 12px;">
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Lifetime Earnings</p>
+                            <h3 id="techHistTotalEarnings" style="font-size: 1.5rem; color: #a78bfa;">₹0</h3>
+                        </div>
+                        <div class="glass" style="padding: 1rem; border-left: 3px solid var(--color-info); border-radius: 12px;">
+                            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Avg Repair Cost</p>
+                            <h3 id="techHistAvgCost" style="font-size: 1.5rem; color: var(--color-info);">₹0</h3>
+                        </div>
+                    </div>
+
+                    <!-- History Table -->
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Service Date</th>
+                                    <th>Appliance</th>
+                                    <th>Type / Brand</th>
+                                    <th>Customer</th>
+                                    <th>Repair Cost</th>
+                                    <th>Service Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="techHistoryTableBody">
+                                <!-- Dynamic completed history rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. PROFILE MANAGEMENT VIEW -->
+            <div id="techViewProfile" class="tech-view" style="display: none;">
+                <div style="max-width: 500px; margin: 0 auto;" class="panel glass">
+                    <h2 style="font-size: 1.35rem; margin-bottom: 1.5rem; text-align: center;"><i class="fa-solid fa-user-shield"></i> Technician Settings</h2>
+                    <form onsubmit="handleUpdateProfile(event)">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="techProfileUsername" class="form-control" placeholder="Update username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Account Role</label>
+                            <input type="text" id="techProfileRole" class="form-control" readonly style="opacity: 0.6; cursor: not-allowed;">
+                        </div>
+                        <div class="form-group">
+                            <label for="techProfileEmail">Email Address</label>
+                            <input type="email" id="techProfileEmail" class="form-control" placeholder="Update email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="techProfilePassword">Change Password (Leave blank to keep current)</label>
+                            <input type="password" id="techProfilePassword" class="form-control" placeholder="Enter new password">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                            Save Changes <i class="fa-solid fa-save"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+
+
+    </main>
+
+    <!-- ================= ADD APPLIANCE MODAL ================= -->
+    <div id="addApplianceModal" class="modal-overlay">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>Add New Appliance</h2>
+                <button class="modal-close" onclick="closeModal('addApplianceModal')">&times;</button>
+            </div>
+            <form onsubmit="handleAddAppliance(event)">
+                <div class="form-group">
+                    <label for="applianceNameInput">Appliance Name / Nickname</label>
+                    <input type="text" id="applianceNameInput" class="form-control" placeholder="e.g. Master Bedroom AC" required>
+                </div>
+                <div class="form-group">
+                    <label for="applianceBrandInput">Brand</label>
+                    <input type="text" id="applianceBrandInput" class="form-control" placeholder="e.g. LG, Daikin, Samsung" required>
+                </div>
+                <div class="form-group">
+                    <label for="applianceTypeInput">Appliance Type</label>
+                    <select id="applianceTypeInput" class="form-control" required>
+                        <option value="Air Conditioner">Air Conditioner</option>
+                        <option value="Refrigerator">Refrigerator</option>
+                        <option value="Washing Machine">Washing Machine</option>
+                        <option value="Water Purifier">Water Purifier</option>
+                        <option value="Fan">Fan</option>
+                        <option value="Television">Television</option>
+                        <option value="Inverter">Inverter</option>
+                        <option value="Water Motor">Water Motor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="applianceSerialInput">Serial Number</label>
+                    <input type="text" id="applianceSerialInput" class="form-control" placeholder="e.g. SN-AC-9901" required>
+                </div>
+                <div class="form-group">
+                    <label for="appliancePurchaseInput">Purchase Date</label>
+                    <input type="date" id="appliancePurchaseInput" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="applianceWarrantyInput">Warranty Expiry Date</label>
+                    <input type="date" id="applianceWarrantyInput" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="applianceLastServiceInput">Last Service Date (Optional)</label>
+                    <input type="date" id="applianceLastServiceInput" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                    Register Appliance <i class="fa-solid fa-save"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- ================= SUBMIT REPORT MODAL (TECHNICIAN) ================= -->
+    <div id="submitReportModal" class="modal-overlay">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2>Complete Booking & Service Report</h2>
+                <button class="modal-close" onclick="closeModal('submitReportModal')">&times;</button>
+            </div>
+            <form onsubmit="handleCompleteService(event)">
+                <input type="hidden" id="submitReportJobId">
+                <div class="form-group">
+                    <label for="serviceReportInput">Service Remarks / Remarks</label>
+                    <textarea id="serviceReportInput" class="form-control" rows="4" placeholder="Specify tasks done, parts replaced, and recommendations..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="repairCostInput">Repair Cost (₹)</label>
+                    <input type="number" step="0.01" min="0" id="repairCostInput" class="form-control" value="0.00" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; background: var(--gradient-success); color: white;">
+                    Complete & Submit <i class="fa-solid fa-circle-check"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span id="toastIcon"><i class="fa-solid fa-info-circle"></i></span>
+        <span id="toastMessage">Notification Message</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
