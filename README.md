@@ -37,10 +37,6 @@ Built with a robust, enterprise-ready **Spring Boot** backend in Java 21 and a p
 *   **Service Completion Reports:** Submit detailed remarks, specify parts replaced, and log repair costs which automatically create maintenance logs and update appliance statuses back to "Active".
 *   **Visual Performance Tracking:** Interactive progress bars tracking completion rate and workload constraints.
 
-### 👑 Admin Console (Backend APIs)
-*   **User Management:** Audit and retrieve full list of system operators and service technicians.
-*   **Manual Scheduler & Allocation:** Manually override, schedule, or assign technicians to tasks.
-*   **Platform-Wide Analytics:** Aggregated operational metrics showing platform usage, active complaints, and revenue flow.
 
 ---
 
@@ -173,7 +169,6 @@ Every request targeting protected APIs (prefixed with `/api/`) is validated befo
 5.  Validates the role:
     *   Requests targeting `/api/homeowner/**` require `HOMEOWNER` role.
     *   Requests targeting `/api/technician/**` require `TECHNICIAN` role.
-    *   Requests targeting `/api/admin/**` require `ADMIN` role.
 6.  Binds variables (`userId`, `username`, `role`) as HTTP servlet request attributes so controllers can safely access caller identity.
 
 ---
@@ -277,7 +272,6 @@ Use these credentials to test the homeowner and technician portals:
 | **Homeowner** | `homeowner` | `home123` | Testing appliance addition, alerts, and service requests. |
 | **Technician** | `tech1` | `tech123` | Testing available pool audits, claiming, and work updates. |
 | **Technician** | `tech2` | `tech123` | Secondary test technician account. |
-| **Administrator** | `admin` | `admin123` | Testing system-wide override endpoints and analytics. |
 
 ---
 
@@ -310,10 +304,3 @@ Use these credentials to test the homeowner and technician portals:
 *   `PUT /api/profile` - Update the user's details (username, email, password).
 *   `GET /api/profile/activities` - View the user's chronological activity log.
 
-### Admin Endpoints (`/api/admin`)
-*   `GET /api/admin/users` - View all users.
-*   `GET /api/admin/technicians` - View all service technicians.
-*   `POST /api/admin/technicians` - Create a new technician account.
-*   `GET /api/admin/bookings` - List all bookings in the system.
-*   `PUT /api/admin/bookings/{id}/assign` - Manually assign a technician to a booking.
-*   `GET /api/admin/stats` - Fetch platform-wide analytics.

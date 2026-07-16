@@ -84,11 +84,6 @@ public class TokenInterceptor implements HandlerInterceptor {
             return false;
         }
 
-        if (path.startsWith("/api/admin/") && role != User.Role.ADMIN) {
-            response.setStatus(HttpStatus.FORBIDDEN.value());
-            response.getWriter().write("Forbidden: Admin role required");
-            return false;
-        }
 
         return true;
     }

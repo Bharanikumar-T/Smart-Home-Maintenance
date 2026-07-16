@@ -52,9 +52,6 @@ public class MaintenanceApplication {
                 userRepository.save(tech1);
             }
 
-            if (userRepository.findByUsername("admin").isEmpty()) {
-                userRepository.save(new User("admin", "admin123", "admin@smarthome.com", User.Role.ADMIN));
-            }
             if (userRepository.findByUsername("tech2").isEmpty()) {
                 userRepository.save(new User("tech2", "tech123", "tech2@smarthome.com", User.Role.TECHNICIAN));
             }
