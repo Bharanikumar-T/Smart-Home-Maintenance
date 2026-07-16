@@ -48,7 +48,7 @@ Built with a robust, enterprise-ready **Spring Boot** backend in Java 21 and a p
 
 ### Backend Services
 *   **Java 21 (LTS):** Leveraging modern runtime optimization, virtual threads capability, and enhanced language features.
-*   **Spring Boot 3.2.5:** Core framework for dependency injection, component scanning, auto-configuration, and REST controller mapping.
+*   **Spring Boot 4.1.0:** Core framework for dependency injection, component scanning, auto-configuration, and REST controller mapping.
 *   **Spring Data JPA / Hibernate:** Object-Relational Mapping (ORM) layer. Performs automated schema generation, transaction boundaries management, and parameterized native/JPQL query execution to prevent SQL injection.
 *   **Tomcat 10 (Embedded):** High-performance servlet container serving REST endpoints at `http://localhost:8080`.
 *   **Jackson JSON Mapper:** Automated serialization and deserialization of incoming HTTP payloads and outgoing domain models.
@@ -231,8 +231,8 @@ CREATE DATABASE IF NOT EXISTS smarthome_maintenance;
 Open `backend/src/main/resources/application.properties` and verify that the connection credentials match your local MySQL configuration:
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/smarthome_maintenance?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-spring.datasource.username=YOUR_MYSQL_USERNAME
-spring.datasource.password=YOUR_MYSQL_PASSWORD
+spring.datasource.username=root
+spring.datasource.password=root
 ```
 
 ### 3. Run the Spring Boot Backend
